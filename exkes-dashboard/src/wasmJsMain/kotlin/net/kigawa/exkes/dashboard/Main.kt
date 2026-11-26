@@ -10,12 +10,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.HourglassEmpty
+import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,12 +41,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.CanvasBasedWindow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -46,12 +60,12 @@ private val statusColors = mapOf(
     "ERROR" to Color(0xFFB71C1C),      // Dark Red
 )
 
-private val statusIcons = mapOf(
-    "CREATING" to "⏳",
-    "READY" to "✓",
-    "ARCHIVED" to "📦",
-    "DELETING" to "🗑",
-    "ERROR" to "✗",
+private val statusIcons = mapOf<String, ImageVector>(
+    "CREATING" to Icons.Default.HourglassEmpty,
+    "READY" to Icons.Default.CheckCircle,
+    "ARCHIVED" to Icons.Default.Archive,
+    "DELETING" to Icons.Default.Delete,
+    "ERROR" to Icons.Default.Error,
 )
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -125,7 +139,11 @@ fun DashboardApp() {
                         }
                     }
                 ) {
-                    Text("🔄", fontSize = 20.sp)
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "Refresh workspaces",
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
 
@@ -159,7 +177,11 @@ fun DashboardApp() {
                             verticalArrangement = Arrangement.Center,
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            Text("⚠", fontSize = 48.sp)
+                            Icon(
+                                imageVector = Icons.Default.Warning,
+                                contentDescription = null,
+                                modifier = Modifier.size(48.dp)
+                            )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text("Failed to connect to API")
                             Spacer(modifier = Modifier.height(8.dp))
@@ -181,7 +203,11 @@ fun DashboardApp() {
                             verticalArrangement = Arrangement.Center,
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            Text("📋", fontSize = 48.sp)
+                            Icon(
+                                imageVector = Icons.Default.Inbox,
+                                contentDescription = null,
+                                modifier = Modifier.size(48.dp)
+                            )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text("No workspaces yet")
                             Spacer(modifier = Modifier.height(8.dp))
@@ -217,7 +243,7 @@ fun StatsRow(workspaces: List<WorkspaceItem>) {
                 title = "Total",
                 count = total,
                 color = MaterialTheme.colorScheme.primary,
-                icon = "📊"
+                icon = Icons.Default.BarChart
             )
         }
         // Per-status cards
@@ -226,14 +252,14 @@ fun StatsRow(workspaces: List<WorkspaceItem>) {
                 title = entry.key,
                 count = entry.value,
                 color = statusColors[entry.key] ?: MaterialTheme.colorScheme.onSurface,
-                icon = statusIcons[entry.key] ?: "•"
+                icon = statusIcons[entry.key] ?: Icons.Default.Circle
             )
         }
     }
 }
 
 @Composable
-fun StatCard(title: String, count: Int, color: Color, icon: String) {
+fun StatCard(title: String, count: Int, color: Color, icon: ImageVector) {
     Card(
         modifier = Modifier.height(80.dp),
         colors = CardDefaults.cardColors(
@@ -251,7 +277,12 @@ fun StatCard(title: String, count: Int, color: Color, icon: String) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(text = icon, fontSize = 14.sp)
+                Icon(
+                    imageVector = icon,
+                    contentDescription = title,
+                    modifier = Modifier.size(14.dp),
+                    tint = color
+                )
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodySmall,
@@ -345,7 +376,7 @@ fun WorkspaceRow(workspace: WorkspaceItem) {
                 Column(modifier = Modifier.weight(1f)) {
                     val statusColor = statusColors[workspace.status]
                         ?: MaterialTheme.colorScheme.onSurface
-                    val statusIcon = statusIcons[workspace.status] ?: "•"
+                    val statusIcon = statusIcons[workspace.status] ?: Icons.Default.Circle
                     Surface(
                         shape = MaterialTheme.shapes.small,
                         color = statusColor.copy(alpha = 0.12f)
@@ -355,7 +386,12 @@ fun WorkspaceRow(workspace: WorkspaceItem) {
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = statusIcon, fontSize = 10.sp)
+                            Icon(
+                                imageVector = statusIcon,
+                                contentDescription = null,
+                                modifier = Modifier.size(10.dp),
+                                tint = statusColor
+                            )
                             Text(
                                 text = workspace.status.lowercase(),
                                 style = MaterialTheme.typography.labelSmall,
