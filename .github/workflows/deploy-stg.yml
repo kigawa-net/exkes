@@ -24,7 +24,7 @@ env:
   # issue #2「Container Registry」: harbor.kigawa.net/private/exkes:<tag>。
   # ただしタグはモジュール別（main-<sha>）。stg / main で同じタグを使う。
   IMAGE_NAMESPACE: private
-  HARBOR_USER: robot$kigawa-net
+  HARBOR_USER: robot$forgejo-ci
   MANIFEST_REPOSITORY: kigawa-net/platform
   MANIFEST_DIR: exkes/stg
   # 更新対象（platform の exkes/stg/<module>.yaml の Deployment image を書き換える）。
