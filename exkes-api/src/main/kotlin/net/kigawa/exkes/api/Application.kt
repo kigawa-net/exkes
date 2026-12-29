@@ -2,8 +2,6 @@ package net.kigawa.exkes.api
 
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
-import io.ktor.http.HttpStatusCode
-import io.ktor.http.ContentType
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.plugins.cors.routing.CORS
@@ -11,6 +9,7 @@ import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.serialization.json.Json
+import net.kigawa.exkes.api.routes.configureDashboardRoutes
 import net.kigawa.exkes.api.routes.configureExecutionRoutes
 import net.kigawa.exkes.api.routes.configureHealthRoutes
 import net.kigawa.exkes.api.routes.configureRuntimeRoutes
@@ -107,47 +106,9 @@ fun Application.module() {
     installErrorPages()
 
     routing {
-        // Serve the dashboard static files from classpath resources.
-        // Ktor's staticResources() has issues with JAR-embedded resources (KTOR-3880),
-        // so we use a custom route handler that reads from the classpath directly.
-        val classLoader = javaClass.classLoader
-        logger.info("Dashboard classloader: {}", classLoader)
-        get("/") {
-            val resource = classLoader?.getResourceAsStream("dashboard/index.html")
-            if (resource != null) {
-                call.respondBytes(resource.readBytes(), contentType = ContentType("text", "html"))
-            } else {
-                logger.warn("dashboard/index.html not found on classpath")
-                call.respond(HttpStatusCode.NotFound, "Dashboard not found")
-            }
-        }
-        get("/dashboard") {
-            val resource = classLoader?.getResourceAsStream("dashboard/index.html")
-            if (resource != null) {
-                call.respondBytes(resource.readBytes(), contentType = ContentType("text", "html"))
-            } else {
-                logger.warn("dashboard/index.html not found on classpath")
-                call.respond(HttpStatusCode.NotFound, "Dashboard not found")
-            }
-        }
-        get("/dashboard/{file}") {
-            val fileName = call.parameters["file"] ?: ""
-            val resource = classLoader?.getResourceAsStream("dashboard/$fileName")
-            if (resource != null) {
-                val contentType = when {
-                    fileName.endsWith(".html") -> ContentType("text", "html")
-                    fileName.endsWith(".js") -> ContentType("application", "javascript")
-                    fileName.endsWith(".wasm") -> ContentType("application", "wasm")
-                    fileName.endsWith(".json") -> ContentType("application", "json")
-                    fileName.endsWith(".map") -> ContentType("application", "json")
-                    fileName.endsWith(".txt") -> ContentType("text", "plain")
-                    else -> ContentType("application", "octet-stream")
-                }
-                call.respondBytes(resource.readBytes(), contentType = contentType)
-            } else {
-                call.respond(HttpStatusCode.NotFound, "File not found: $fileName")
-            }
-        }
+        // The dashboard is bundled into the JAR by bundleDashboard and served from
+        // the classpath; see DashboardRoutes.kt.
+        configureDashboardRoutes()
 
         configureHealthRoutes()
         configureWorkspaceRoutes(workspaceService)
